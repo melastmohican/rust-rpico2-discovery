@@ -496,6 +496,18 @@ cargo run --example st25r3916_ntag_i2c --release
 
 Set `WRITE_URI` to `true` in the source to write a URI record (this overwrites the NDEF message). Writes go through the crate's page guard, which refuses the UID, lock and configuration pages, and are read back to verify. A tag that is already in the field when the example starts is read once; remove it and put it back to read it again. See `st25r3916_uid_i2c` for the troubleshooting notes.
 
+#### st25r3916_mifare_classic_i2c
+
+Detects a Mifare Classic card with the M5Stack NFC Universal Unit (ST25R3916) over I2C0, finds a working key for every sector from a list of well-known default keys, and dumps the readable blocks, through the [`st25r3916`](https://github.com/melastmohican/st25r3916-rs) crate. Configured for `I2C0`, address `0x50`. Read-only: nothing is written to the card. 4K cards (SAK `0x18`) are dumped up to sector 15 only.
+
+```bash
+cargo run --example st25r3916_mifare_classic_i2c --release
+```
+
+**Wiring with Qwiic:** same as `st25r3916_uid_i2c`.
+
+The ST25R3916 has no Crypto1 engine, so the example carries a small Crypto1 implementation, sends the `0x60` authenticate and `0x30` read frames by hand, and drives the chip's raw bit framing itself: Mifare Classic encrypts the parity bits too, which the chip's normal framed transfer cannot do. A sector that uses a custom key logs `no default key`; add its key to `KEYS` in the source. A card that is already in the field when the example starts is dumped once; remove it and put it back to dump it again. See `st25r3916_uid_i2c` for the troubleshooting notes.
+
 #### st25r3916_emulate_ndef_i2c
 
 Makes the M5Stack NFC Universal Unit (ST25R3916) act as an NFC Forum Type 4 tag holding one NDEF URI record (`https://www.rust-lang.org`) over I2C0, through the [`st25r3916`](https://github.com/melastmohican/st25r3916-rs) crate. A phone that reads it opens the URI, and a phone can write a new NDEF message to it. Configured for `I2C0`, address `0x50`.
