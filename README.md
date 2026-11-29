@@ -496,6 +496,18 @@ cargo run --example st25r3916_ntag_i2c --release
 
 Set `WRITE_URI` to `true` in the source to write a URI record (this overwrites the NDEF message). Writes go through the crate's page guard, which refuses the UID, lock and configuration pages, and are read back to verify. A tag that is already in the field when the example starts is read once; remove it and put it back to read it again. See `st25r3916_uid_i2c` for the troubleshooting notes.
 
+#### st25r3916_emulate_ndef_i2c
+
+Makes the M5Stack NFC Universal Unit (ST25R3916) act as an NFC Forum Type 4 tag holding one NDEF URI record (`https://www.rust-lang.org`) over I2C0, through the [`st25r3916`](https://github.com/melastmohican/st25r3916-rs) crate. A phone that reads it opens the URI, and a phone can write a new NDEF message to it. Configured for `I2C0`, address `0x50`.
+
+```bash
+cargo run --example st25r3916_emulate_ndef_i2c --release
+```
+
+**Wiring with Qwiic:** same as `st25r3916_uid_i2c`.
+
+Start the scan in an NDEF reader app (for example NFC Tools, Read) first, then hold the phone against the antenna: on an iPhone the Wallet prompt can open instead when a reader field is on. The unit's antenna is small, so the phone can need several seconds of slow wiggling before it is sensed. Every 30 s the example stops, prints what the reader did (events, frames answered, NDEF file updates) and starts again. Nothing is logged while a reader is talking, because a reader gives a tag about 5 ms to answer.
+
 #### lis3dh_i2c
 
 Reads accelerometer data from a LIS3DH sensor. This example is configured for devices on `I2C0` with an address of `0x19`.
