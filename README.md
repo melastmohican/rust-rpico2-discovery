@@ -484,6 +484,18 @@ Each poll runs in its own field-on session, so a card that is removed and put ba
 
 - If the first I2C read hangs or the chip does not answer, the bus is stuck. The example frees SDA with 9 SCL clocks at startup (logs `SDA stuck low`) and retries `init` a few times.
 
+#### st25r3916_ntag_i2c
+
+Identifies an NTAG21x with the M5Stack NFC Universal Unit (ST25R3916) over I2C0, dumps its memory, decodes the NDEF records and runs the `GET_VERSION`, `READ_SIG` and `READ_CNT` identification commands, through the [`st25r3916`](https://github.com/melastmohican/st25r3916-rs) crate. Configured for `I2C0`, address `0x50`.
+
+```bash
+cargo run --example st25r3916_ntag_i2c --release
+```
+
+**Wiring with Qwiic:** same as `st25r3916_uid_i2c`.
+
+Set `WRITE_URI` to `true` in the source to write a URI record (this overwrites the NDEF message). Writes go through the crate's page guard, which refuses the UID, lock and configuration pages, and are read back to verify. A tag that is already in the field when the example starts is read once; remove it and put it back to read it again. See `st25r3916_uid_i2c` for the troubleshooting notes.
+
 #### lis3dh_i2c
 
 Reads accelerometer data from a LIS3DH sensor. This example is configured for devices on `I2C0` with an address of `0x19`.
