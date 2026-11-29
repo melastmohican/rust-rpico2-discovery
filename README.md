@@ -459,6 +459,31 @@ cargo run --example pn532_emulate_ndef_i2c
 
 Open NFC Tools on the phone, tap Read and hold the phone against the antenna. The module activates as a tag and the phone's SELECT arrives, but the I2C bus is unreliable while the reader's field is close, so a full read is not guaranteed. The example recovers the bus after errors. Stopping a run leaves the module hanging the next first transfer, so power-cycle it (unplug the Qwiic cable) between runs. Over HSU or SPI emulation should be more reliable.
 
+#### st25r3916_uid_i2c
+
+Reads the UID of an ISO14443A card or tag with the M5Stack NFC Universal Unit (ST25R3916) over I2C0 using the Qwiic connector, through the [`st25r3916`](https://github.com/melastmohican/st25r3916-rs) crate. This example is configured for devices on `I2C0` with an address of `0x50`. The unit has no IRQ line, so the driver polls the chip over I2C.
+
+```bash
+cargo run --example st25r3916_uid_i2c --release
+```
+
+**Wiring with Qwiic:**
+
+```
+ Module Pin -> RPi Pico 2
+-----------    --------------
+GND (black) -> GND
+VCC (red)   -> 3.3V
+SCL (yellow)-> GPIO5 (Pin 7) (I2C0 SCL)
+SDA (blue)  -> GPIO4 (Pin 6) (I2C0 SDA)
+```
+
+Each poll runs in its own field-on session, so a card that is removed and put back is reported again (`Card removed` is logged in between).
+
+**Troubleshooting:**
+
+- If the first I2C read hangs or the chip does not answer, the bus is stuck. The example frees SDA with 9 SCL clocks at startup (logs `SDA stuck low`) and retries `init` a few times.
+
 #### lis3dh_i2c
 
 Reads accelerometer data from a LIS3DH sensor. This example is configured for devices on `I2C0` with an address of `0x19`.
