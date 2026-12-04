@@ -1532,6 +1532,28 @@ cargo run --example ssd1680_gdem0213b74_gray4_epd
 Same wiring as `ssd1680_gdem0213b74_epd` above.
 
 
+#### ssd1680_gdey0213b74_epd
+
+Same three-phase content as `ssd1680_gdem0213b74_epd` (full frame, differential partial-window loop with the logos swapping, full-waveform cleanup pass), on the newer Good Display GDEY0213B74 2.13" Monochrome (122×250, flex `FPC-A002`) using the `Ssd1680Controller`. Needs `epdsi` 0.10.4 or later. Verified on this board on 3 Dec 2026: all four border sides intact and no RAM shift.
+
+```bash
+cargo run --example ssd1680_gdey0213b74_epd
+```
+
+Wiring: same as `ssd1680_gdem0213b74_epd` above.
+
+
+#### ssd1680_gdey0213b74_gray4_epd
+
+Companion to `ssd1680_gdey0213b74_epd`: the 4-level grayscale mode (White/Light/Dark/Black) on the GDEY0213B74, with the same two screens as `ssd1680_gdem0213b74_gray4_epd`. The `GRAY4` bundle is the Adafruit_EPD one shared with `GDEM0213B74`. Four distinct tones confirmed on this board, 3 Dec 2026.
+
+```bash
+cargo run --example ssd1680_gdey0213b74_gray4_epd
+```
+
+Wiring: same as `ssd1680_gdem0213b74_epd` above.
+
+
 #### uc8253_gdey037t03_epd
 
 Displays a full monochrome frame (Ferris and Rust logos side by side, header, and text labels), then a partial-window refresh loop that swaps the two logos on every pass and advances a progress bar while the header above the band stays untouched, and finally a full-waveform cleanup pass, on a Dalian Good Display GDEY037T03 3.7" Monochrome (240×416) E-Paper Display using the `Uc8253Controller` via the [`epdsi`](https://github.com/melastmohican/epdsi) driver library on the [Good Display DESPI-C02 adapter board](https://www.good-display.com/product/516.html).
