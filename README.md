@@ -1404,6 +1404,18 @@ cargo run --example jd79661_gdey029f52_epd
 
 Wiring is identical to `jd79661_zjy122250_epd` above.
 
+#### jd79667_gdey029f51h_epd
+
+Draws two pages on a Good Display GDEY029F51H 2.9" 4-Color (Black/White/Yellow/Red, 168×384) E-Paper Display using the `Jd79667Controller` via the [`epdsi`](https://github.com/melastmohican/epdsi) driver. Page 1 is a geometry check (border, red corner square, black, yellow and red bands), page 2 is the usual demo page. Each full refresh takes about 16 s, so don't loop it. Before the refresh it reads the panel's `R70H` revision register and logs which unit it is (`85 02 01` on the `029SW-F51H-B2` unit).
+
+> **Note:** Check the rear sticker. A `GDEY029F52` (JD79661, 128×296) is a different product and won't draw correctly with this example. The F51H flex tail has its contacts on the rear face, so a top-contact-only 24-pin socket needs a Type-D (opposite-side) FFC cable. Needs `epdsi` 0.10.5 or later.
+
+```bash
+cargo run --example jd79667_gdey029f51h_epd
+```
+
+Wiring is identical to `jd79661_gdey029f52_epd` above.
+
 
 #### jd79676_gdey0213f52_epd
 
