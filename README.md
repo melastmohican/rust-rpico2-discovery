@@ -1416,6 +1416,33 @@ cargo run --example jd79667_gdey029f51h_epd
 
 Wiring is identical to `jd79661_gdey029f52_epd` above.
 
+#### uc8179_gdey075t7_epd
+
+Drives a 7.5" 800x480 monochrome panel (Good Display `GDEY075T7`, here a SeekInk `HINK-T075A04-A0` module from Seeed, SKU 104990861) with `Uc8179Controller` via the [`epdsi`](https://github.com/melastmohican/epdsi) driver. Ten screens in one run, each labelled `step N of 10` in a bottom band whose bar fills the full width: a full refresh, a fast refresh, a base map, a whole-frame partial update, then six windowed partial updates in which the two logos swap places so there is something large to redraw. Measured on a Pico 2: about 3.8 s for a full refresh and 850 ms for a partial one. Check which face of the flex carries the contacts against your adapter's socket. Needs `epdsi` 0.10.6 or later.
+
+```bash
+cargo run --example uc8179_gdey075t7_epd
+```
+
+Wiring is identical to `jd79667_gdey029f51h_epd` above.
+
+#### uc8179_gdey075t7_gray4_epd
+
+The same panel in 4-level grayscale (`Uc8179RefreshMode::Gray4`): a swatch screen and a concentric-rectangle screen in Black, Dark, Light and White. The mode uses the chip's built-in waveform, with no LUT upload, and takes the two planes with `Gray4Polarity::ADAFRUIT_SSD1677`. Each refresh takes about 4 s. Needs `epdsi` 0.10.6 or later.
+
+```bash
+cargo run --example uc8179_gdey075t7_gray4_epd
+```
+
+#### uc8179_gdey075t7_macpaint
+
+Port of upiir's "hello" handwriting animation to the same 7.5" panel, like `ssd1677_gdeq0426t82_macpaint` for the 4.26". It shows the MacPaint canvas, switches to the partial profile and draws the 361-point stroke with windowed partial updates. A UC8179 partial refresh takes about 850 ms whatever the window size, so the example groups 5 points per update (73 updates, about a minute). Set `POINTS_PER_UPDATE` to 1 for the original one-point behaviour, which takes about five minutes. Needs `epdsi` 0.10.6 or later.
+
+```bash
+cargo run --release --example uc8179_gdey075t7_macpaint
+```
+
+
 
 #### jd79676_gdey0213f52_epd
 
