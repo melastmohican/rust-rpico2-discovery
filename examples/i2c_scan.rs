@@ -47,6 +47,41 @@ use hal::block::ImageDef;
 #[used]
 pub static IMAGE_DEF: ImageDef = hal::block::ImageDef::secure_exe();
 
+/// More hits than this on one bus means it is floating, not populated.
+const MAX_PLAUSIBLE_DEVICES: u32 = 16;
+
+/// Probe the non-reserved 7-bit addresses (0x08..=0x77) and log the ones that ACK.
+///
+/// Only a 1-byte read is used: `rp235x-hal`'s blocking write does not report
+/// NAKs, so a write probe ACKs every address. Devices that NAK reads (e.g. at
+/// 0x45 on a Modulino chain) are therefore not detected here; the Embassy
+/// `i2c_scan` example probes writes too. Hits are collected in a bitmask first
+/// so a floating bus is reported as one line instead of dozens.
+fn scan<I: I2c>(i2c: &mut I, name: &str) {
+    let mut hits = 0u128;
+    for addr in 0x08..=0x77u8 {
+        let mut buf = [0u8; 1];
+        if i2c.read(addr, &mut buf).is_ok() {
+            hits |= 1u128 << addr;
+        }
+    }
+
+    let count = hits.count_ones();
+    if count > MAX_PLAUSIBLE_DEVICES {
+        warn!(
+            "{}: {} addresses ACKed, bus looks floating (nothing connected or no pull-ups). Ignoring.",
+            name, count
+        );
+        return;
+    }
+    for addr in 0x08..=0x77u8 {
+        if hits & (1u128 << addr) != 0 {
+            info!("{}: Device found at address 0x{=u8:02X}", name, addr);
+        }
+    }
+    info!("Finished scanning {}: {} device(s) found.", name, count);
+}
+
 #[hal::entry]
 fn main() -> ! {
     let mut pac = pac::Peripherals::take().unwrap();
@@ -88,18 +123,7 @@ fn main() -> ! {
         &clocks.system_clock,
     );
 
-    for i in 0..=127u8 {
-        let mut readbuf: [u8; 1] = [0; 1];
-        match i2c1.read(i, &mut readbuf) {
-            Ok(_) => {
-                info!("I2C1: Device found at address 0x{=u8:X}", i);
-            }
-            Err(_) => {
-                // Ignore errors
-            }
-        }
-    }
-    info!("Finished scanning I2C1.");
+    scan(&mut i2c1, "I2C1");
 
     // --- Scan I2C0 ---
     info!("Scanning I2C0 on GPIO4 (SDA) and GPIO5 (SCL)...");
@@ -166,18 +190,7 @@ fn main() -> ! {
         &clocks.system_clock,
     );
 
-    for i in 0..=127u8 {
-        let mut readbuf: [u8; 1] = [0; 1];
-        match i2c0.read(i, &mut readbuf) {
-            Ok(_) => {
-                info!("I2C0: Device found at address 0x{=u8:X}", i);
-            }
-            Err(_) => {
-                // Ignore errors
-            }
-        }
-    }
-    info!("Finished scanning I2C0.");
+    scan(&mut i2c0, "I2C0");
 
     info!("Finished all scans.");
     loop {
