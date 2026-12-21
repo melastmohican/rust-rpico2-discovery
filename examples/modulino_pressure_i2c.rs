@@ -1,0 +1,138 @@
+//! # Arduino Modulino Pressure Example
+//!
+//! Reads atmospheric pressure and temperature from the Arduino Modulino Pressure module
+//! (LPS22HB) over I2C.
+//!
+//! `pressure()` returns kPa, as the Arduino library does. `pressure_hpa()` returns hPa (millibar).
+//!
+//! ## Hardware
+//!
+//! - **Board:** Raspberry Pi Pico 2
+//! - **Module:** Arduino Modulino Pressure
+//!
+//! ## Wiring with Qwiic/STEMMA QT
+//!
+//! Simply connect the Qwiic/STEMMA QT cable between the board and the Modulino Pressure.
+//! The cable provides:
+//! ```
+//!      Modulino Pressure -> RPi Pico 2
+//! (black)  GND -> GND
+//! (red)    VCC -> 3.3V
+//! (yellow) SCL -> GPIO5 (Pin 7) (I2C0 SCL)
+//! (blue)   SDA -> GPIO4 (Pin 6) (I2C0 SDA)
+//! ```
+//!
+//! ## Run
+//!
+//! ```bash
+//! cargo run --example modulino_pressure_i2c
+//! ```
+
+#![no_std]
+#![no_main]
+
+use defmt_rtt as _;
+use panic_probe as _;
+
+use defmt::*;
+use hal::I2C;
+use hal::Sio;
+use hal::Timer;
+use hal::Watchdog;
+use hal::clocks::init_clocks_and_plls;
+use hal::fugit::RateExtU32;
+use hal::gpio::{FunctionI2C, Pin};
+use hal::pac;
+use rp235x_hal as hal;
+
+use embedded_hal::delay::DelayNs;
+use hal::block::ImageDef;
+
+// Import from modulino library
+use modulino::{Pressure, addresses};
+
+/// Tell the Boot ROM about our application
+#[unsafe(link_section = ".start_block")]
+#[used]
+pub static IMAGE_DEF: ImageDef = hal::block::ImageDef::secure_exe();
+
+#[hal::entry]
+fn main() -> ! {
+    let mut pac = pac::Peripherals::take().unwrap();
+    let mut watchdog = Watchdog::new(pac.WATCHDOG);
+    let sio = Sio::new(pac.SIO);
+
+    let external_xtal_freq_hz = 12_000_000u32;
+    let clocks = init_clocks_and_plls(
+        external_xtal_freq_hz,
+        pac.XOSC,
+        pac.CLOCKS,
+        pac.PLL_SYS,
+        pac.PLL_USB,
+        &mut pac.RESETS,
+        &mut watchdog,
+    )
+    .ok()
+    .unwrap();
+
+    let mut timer = Timer::new_timer0(pac.TIMER0, &mut pac.RESETS, &clocks);
+
+    let pins = hal::gpio::Pins::new(
+        pac.IO_BANK0,
+        pac.PADS_BANK0,
+        sio.gpio_bank0,
+        &mut pac.RESETS,
+    );
+
+    let sda_pin: Pin<_, FunctionI2C, _> = pins.gpio4.reconfigure();
+    let scl_pin: Pin<_, FunctionI2C, _> = pins.gpio5.reconfigure();
+
+    let i2c = I2C::i2c0(
+        pac.I2C0,
+        sda_pin,
+        scl_pin,
+        100.kHz(),
+        &mut pac.RESETS,
+        &clocks.system_clock,
+    );
+
+    info!("Initializing Arduino Modulino Pressure...");
+
+    // Create Modulino Pressure driver and check the WHO_AM_I register
+    let mut pressure = Pressure::new(i2c);
+    if let Err(e) = pressure.init() {
+        error!(
+            "Failed to initialize Modulino Pressure: {:?}",
+            Debug2Format(&e)
+        );
+        loop {
+            timer.delay_ms(1000);
+        }
+    }
+
+    info!(
+        "Modulino Pressure initialized at address 0x{:02X}!",
+        addresses::PRESSURE
+    );
+    info!("Starting measurements...");
+
+    loop {
+        // pressure() is kPa; pressure_hpa() is the same reading times 10
+        match (pressure.pressure(), pressure.pressure_hpa()) {
+            (Ok(kpa), Ok(hpa)) => {
+                info!("Pressure: {} kPa ({} hPa)", kpa, hpa);
+            }
+            (Err(e), _) | (_, Err(e)) => {
+                error!("Failed to read pressure: {:?}", Debug2Format(&e));
+            }
+        }
+
+        match pressure.temperature() {
+            Ok(temp) => info!("Temperature: {} °C", temp),
+            Err(e) => error!("Failed to read temperature: {:?}", Debug2Format(&e)),
+        }
+
+        // Wait 1 second before next measurement
+        timer.delay_ms(1000);
+    }
+}

@@ -114,6 +114,32 @@ fn main() -> ! {
         "Modulino Movement initialized at address 0x{:02X}!",
         movement.address()
     );
+    // Bench check 3: poll `data_ready()` for 10 s and count samples (104 Hz => about 1040).
+    {
+        let start = timer.get_counter().ticks();
+        let (mut polls, mut ready, mut errors) = (0u32, 0u32, 0u32);
+        while timer.get_counter().ticks() - start < 10_000_000 {
+            polls += 1;
+            match movement.data_ready() {
+                Ok(true) => {
+                    ready += 1;
+                    if movement.acceleration().is_err() || movement.gyro().is_err() {
+                        errors += 1;
+                    }
+                }
+                Ok(false) => {}
+                Err(_) => errors += 1,
+            }
+        }
+        info!(
+            "data_ready: {} polls, {} ready (samples), {} not ready, {} errors in 10 s",
+            polls,
+            ready,
+            polls - ready,
+            errors
+        );
+    }
+
     info!("Starting measurements...");
 
     loop {

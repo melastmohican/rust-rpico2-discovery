@@ -135,7 +135,8 @@ fn main() -> ! {
                             info!("Distance: {} mm", mm);
                         }
                         Ok(None) => {
-                            // If None is returned, check raw status if possible
+                            // None means the sensor flagged the range as invalid (or 0 SPADs).
+                            // The raw status for a valid range is 9.
                             if let Ok(status) = distance.read_range_status() {
                                 info!("Invalid measurement (Status: {})", status);
                             } else {

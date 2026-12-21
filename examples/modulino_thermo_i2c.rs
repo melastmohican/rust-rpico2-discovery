@@ -1,11 +1,14 @@
 //! # Arduino Modulino Thermo Example
 //!
-//! Reads temperature and humidity from the Arduino Modulino Thermo module (HS3003) over I2C.
+//! Reads temperature and humidity from the Arduino Modulino Thermo module over I2C.
+//!
+//! Works with both board revisions: V1 (HS3003 at 0x44) and V2 (GXHT30C, an SHT3x, at 0x45,
+//! or 0x44 when jumpered). The driver detects which one is fitted.
 //!
 //! ## Hardware
 //!
 //! - **Board:** Raspberry Pi Pico 2
-//! - **Module:** Arduino Modulino Thermo (HS3003)
+//! - **Module:** Arduino Modulino Thermo (V1 or V2)
 //!
 //! ## Wiring with Qwiic/STEMMA QT
 //!
@@ -95,13 +98,22 @@ fn main() -> ! {
 
     info!("Initializing Arduino Modulino Thermo...");
 
-    // Create Modulino Thermo driver
-    // The HS3003 has a fixed address of 0x44
-    let mut thermo = Thermo::new(i2c);
+    // Create Modulino Thermo driver. `new` probes 0x44, then 0x45, and works out whether an
+    // HS3003 (V1) or an SHT3x (V2) is fitted.
+    let mut thermo = match Thermo::new(i2c) {
+        Ok(thermo) => thermo,
+        Err(e) => {
+            error!("No Modulino Thermo found: {:?}", Debug2Format(&e));
+            loop {
+                timer.delay_ms(1000);
+            }
+        }
+    };
 
     info!(
-        "Modulino Thermo initialized at address 0x{:02X}!",
-        thermo.address()
+        "Modulino Thermo initialized at address 0x{:02X}, variant {:?}!",
+        thermo.address(),
+        thermo.variant()
     );
     info!("Starting measurements...");
 
