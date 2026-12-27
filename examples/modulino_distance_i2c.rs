@@ -119,7 +119,7 @@ fn main() -> ! {
     );
 
     // Start continuous ranging
-    if let Err(e) = distance.start_ranging() {
+    if let Err(e) = distance.start_ranging(&mut delay_timer) {
         error!("Failed to start ranging: {:?}", Debug2Format(&e));
     }
     info!("Ranging started...");
@@ -130,7 +130,7 @@ fn main() -> ! {
             Ok(ready) => {
                 if ready {
                     // Read distance
-                    match distance.read_distance() {
+                    match distance.read_distance(&mut delay_timer) {
                         Ok(Some(mm)) => {
                             info!("Distance: {} mm", mm);
                         }

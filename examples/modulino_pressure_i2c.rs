@@ -100,7 +100,7 @@ fn main() -> ! {
 
     // Create Modulino Pressure driver and check the WHO_AM_I register
     let mut pressure = Pressure::new(i2c);
-    if let Err(e) = pressure.init() {
+    if let Err(e) = pressure.init(&mut timer) {
         error!(
             "Failed to initialize Modulino Pressure: {:?}",
             Debug2Format(&e)

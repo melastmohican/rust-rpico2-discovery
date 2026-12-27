@@ -95,7 +95,7 @@ fn main() -> ! {
     let mut light = Light::new(i2c);
 
     // init() sets 18x Gain, 16-bit Resolution, and 25ms Rate (Arduino defaults)
-    if let Err(e) = light.init() {
+    if let Err(e) = light.init(&mut timer) {
         error!("Failed to init Light sensor: {:?}", Debug2Format(&e));
         loop {
             timer.delay_ms(1000);

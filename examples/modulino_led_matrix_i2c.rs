@@ -187,7 +187,7 @@ fn main() -> ! {
 
     // Create and initialize the matrix
     let mut matrix = LedMatrix::new(i2c);
-    if let Err(e) = matrix.init() {
+    if let Err(e) = matrix.init(&mut timer) {
         error!(
             "Failed to initialize Modulino LED Matrix: {:?}",
             Debug2Format(&e)
@@ -489,7 +489,7 @@ where
     E: core::fmt::Debug,
 {
     // Switch to Grayscale mode
-    if let Err(e) = matrix.set_mode(DisplayMode::Grayscale) {
+    if let Err(e) = matrix.set_mode(DisplayMode::Grayscale, timer) {
         error!("Failed to switch to grayscale mode: {:?}", Debug2Format(&e));
         return;
     }
@@ -505,7 +505,7 @@ where
     }
 
     // Switch back to Monochromatic mode
-    if let Err(e) = matrix.set_mode(DisplayMode::MonochromaticVertical) {
+    if let Err(e) = matrix.set_mode(DisplayMode::MonochromaticVertical, timer) {
         error!(
             "Failed to switch to monochromatic mode: {:?}",
             Debug2Format(&e)
