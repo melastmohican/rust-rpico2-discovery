@@ -395,6 +395,26 @@ SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
 ```
 
 
+#### sht31_i2c
+
+Reads temperature, relative humidity and dew point from a Seeed Studio [Grove SHT31](https://www.seeedstudio.com/Grove-Temperature-Humidity-Sensor-SHT31.html) sensor over I2C0 using a Qwiic adapter. The address is fixed at `0x44`. Uses the `embedded-sht3x` driver in high-repeatability single-shot mode.
+
+```bash
+cargo run --example sht31_i2c
+```
+
+**Wiring with Qwiic adapter:**
+
+```
+   Sensor Pin -> RPi Pico 2
+-------------    --------------
+GND (black)   -> GND
+VCC (red)     -> 3.3V
+SCL (yellow)  -> GPIO5 (Pin 7) (I2C0 SCL)
+SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
+```
+
+
 #### pn532_uid_i2c
 
 Reads the UID of an ISO14443A card or tag (Mifare Classic, NTAG, ...) with a PN532 NFC module over I2C0 using the Qwiic connector. This example is configured for devices on `I2C0` with an address of `0x24`. Set the module's mode switches to I2C (channel 1 ON, channel 2 OFF) and power-cycle it.
