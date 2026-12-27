@@ -2534,6 +2534,7 @@ dependencies = [
  "epdsi",
  "fixed",
  "format_no_std",
+ "gxht30c",
  "heapless 0.8.0",
  "hs3003 0.1.1",
  "ld2410",

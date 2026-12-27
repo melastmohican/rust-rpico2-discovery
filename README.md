@@ -415,6 +415,15 @@ SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
 ```
 
 
+#### sht31_gxht30c_compare_i2c
+
+Checks that the `gxht30c` driver (written for the GXHT30C on the Modulino Thermo) is a drop-in replacement for `embedded-sht3x` on a Grove SHT31. Both drivers share I2C0 through `embedded-hal-bus`, and each loop logs `embedded-sht3x` `single_measurement`, `gxht30c` `read` and `gxht30c` `read_fast` with the deltas. Same wiring and address (`0x44`) as `sht31_i2c`.
+
+```bash
+cargo run --example sht31_gxht30c_compare_i2c
+```
+
+
 #### pn532_uid_i2c
 
 Reads the UID of an ISO14443A card or tag (Mifare Classic, NTAG, ...) with a PN532 NFC module over I2C0 using the Qwiic connector. This example is configured for devices on `I2C0` with an address of `0x24`. Set the module's mode switches to I2C (channel 1 ON, channel 2 OFF) and power-cycle it.

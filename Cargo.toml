@@ -59,6 +59,7 @@ bosch-bme680 = "1.0.1"
 sgp30 = "0.3.2"
 modulino = { version = "0.5.0", features = ["defmt"] }
 embedded-sht3x = "0.2.0"
+gxht30c = "0.1.0"
 # modulino = { path = "../modulino-rs", features = ["defmt"] }
 # modulino = { git = "https://github.com/melastmohican/modulino-rs.git", branch = "main", features = ["defmt"] }
 ld2410 = "1.0.0"
