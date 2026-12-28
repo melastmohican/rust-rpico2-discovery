@@ -446,6 +446,28 @@ SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
 **Note:** the SHT41 NAKs a read when no result is pending, so the blocking `i2c_scan` in this repo does not list it (the SHT31 is found). The cause is in `rp235x-hal`; see the `i2c_scan` module docs.
 
 
+#### st25dv16k_i2c
+
+Talks to an [Adafruit ST25DV16K I2C RFID EEPROM](https://www.adafruit.com/product/4701) breakout (dynamic NFC tag, STEMMA QT / Qwiic) over I2C0. There is no driver crate for the chip, so the example carries a few register helpers. It reads the identity registers (IC reference, UID, memory size), dumps and decodes the capability container and NDEF URI record in user memory, and watches `EH_CTRL_Dyn` to log when an RF field (a phone) appears. Set `WRITE_NDEF` to `true` to replace the NDEF record with `URI` from the I2C side; the tag ships with `http://www.st.com/st25`.
+
+```bash
+cargo run --example st25dv16k_i2c
+```
+
+**Addresses:** `0x53` user memory and dynamic registers, `0x57` system configuration. The product page also lists `0x2D`, which ACKs but is not described in the datasheet.
+
+**Wiring with Qwiic/STEMMA QT:**
+
+```
+   Tag Pin    -> RPi Pico 2
+-------------    --------------
+GND (black)   -> GND
+VCC (red)     -> 3.3V
+SCL (yellow)  -> GPIO5 (Pin 7) (I2C0 SCL)
+SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
+```
+
+
 #### pn532_uid_i2c
 
 Reads the UID of an ISO14443A card or tag (Mifare Classic, NTAG, ...) with a PN532 NFC module over I2C0 using the Qwiic connector. This example is configured for devices on `I2C0` with an address of `0x24`. Set the module's mode switches to I2C (channel 1 ON, channel 2 OFF) and power-cycle it.
