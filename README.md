@@ -424,6 +424,28 @@ cargo run --example sht31_gxht30c_compare_i2c
 ```
 
 
+#### sht41_i2c
+
+Reads temperature, relative humidity and dew point from an [Adafruit SHT41](https://www.adafruit.com/product/5776) (STEMMA QT / Qwiic) sensor over I2C0 using the `sht4x` driver. The address is `0x44`. It logs the sensor's serial number once at start-up.
+
+```bash
+cargo run --example sht41_i2c
+```
+
+**Wiring with Qwiic/STEMMA QT:**
+
+```
+   Sensor Pin -> RPi Pico 2
+-------------    --------------
+GND (black)   -> GND
+VCC (red)     -> 3.3V
+SCL (yellow)  -> GPIO5 (Pin 7) (I2C0 SCL)
+SDA (blue)    -> GPIO4 (Pin 6) (I2C0 SDA)
+```
+
+**Note:** the SHT41 NAKs a read when no result is pending, so the blocking `i2c_scan` in this repo does not list it (the SHT31 is found). The cause is in `rp235x-hal`; see the `i2c_scan` module docs.
+
+
 #### pn532_uid_i2c
 
 Reads the UID of an ISO14443A card or tag (Mifare Classic, NTAG, ...) with a PN532 NFC module over I2C0 using the Qwiic connector. This example is configured for devices on `I2C0` with an address of `0x24`. Set the module's mode switches to I2C (channel 1 ON, channel 2 OFF) and power-cycle it.

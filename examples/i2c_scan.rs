@@ -21,6 +21,31 @@
 //! ```bash
 //! cargo run --example i2c_scan
 //! ```
+//!
+//! ## Known limitation: devices that NAK a read are not listed
+//!
+//! The probe is a 1-byte read. Some sensors NAK a read when no result is
+//! pending, so they work fine in their own example but do not appear here. The
+//! Adafruit SHT41 (product 5776, 0x44) is one: `sht41_i2c` reads its serial
+//! number and measurements, while this scan reports 0 devices. The SHT31 ACKs
+//! the read and is found.
+//!
+//! Arduino scanners (`Adafruit_TestBed::printI2CBusScan`) avoid this by probing
+//! with a zero-length write, which any listening device ACKs. That is not
+//! possible here with `rp235x-hal` 0.3.0 and 0.4.0 (checked in the source, not on
+//! the bus):
+//!
+//! - `write` rejects an empty buffer with `InvalidWriteBufferLength` before
+//!   touching the bus.
+//! - A short write never reports a NAK. `write_internal` only reads
+//!   `ic_tx_abrt_source` when `abort_reason.is_err()`, and that only becomes
+//!   `Err` if the TX FIFO fills mid-write. A write to an empty address returns
+//!   `Ok(())`.
+//!
+//! If a sensor is missing from the scan, run its own example before assuming a
+//! wiring fault. A possible workaround, untested: write one byte, then read
+//! `ic_tx_abrt_source` through the PAC and clear it with `ic_clr_tx_abrt`. The
+//! Embassy `i2c_scan` is not affected, because `embassy-rp` reports NAKs.
 
 #![no_std]
 #![no_main]
@@ -54,9 +79,10 @@ const MAX_PLAUSIBLE_DEVICES: u32 = 16;
 ///
 /// Only a 1-byte read is used: `rp235x-hal`'s blocking write does not report
 /// NAKs, so a write probe ACKs every address. Devices that NAK reads (e.g. at
-/// 0x45 on a Modulino chain) are therefore not detected here; the Embassy
-/// `i2c_scan` example probes writes too. Hits are collected in a bitmask first
-/// so a floating bus is reported as one line instead of dozens.
+/// 0x45 on a Modulino chain, or an SHT41 at 0x44) are therefore not detected
+/// here; the Embassy `i2c_scan` example probes writes too. See the module
+/// docs for the cause. Hits are collected in a bitmask first so a floating bus
+/// is reported as one line instead of dozens.
 fn scan<I: I2c>(i2c: &mut I, name: &str) {
     let mut hits = 0u128;
     for addr in 0x08..=0x77u8 {
